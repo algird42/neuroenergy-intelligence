@@ -26,3 +26,13 @@ test('hypothesis contrasts',()=>{
  const data=genes.SLC6A4.probes[probe]
  assert.match(hypothesis('SLC6A4',probe,{yes:data.DLX1,no:data.DLX0}).body,/выше/)
 })
+import {csv,respiration} from './public/compare.mjs'
+test('export includes both independent GEO series only',()=>{
+ const panel=JSON.parse(readFileSync('public/comparison.json'))
+ const lines=csv(panel).trimEnd().split('\r\n')
+ assert.equal(lines.length,41)
+ assert.equal(lines.filter(l=>l.startsWith('GSE132314,')).length,20)
+ assert.equal(lines.filter(l=>l.startsWith('GSE132312,')).length,20)
+ assert.ok(lines.every(l=>l.split(',').length===11))
+ assert.equal(respiration.length,6)
+})

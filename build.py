@@ -108,6 +108,8 @@ def build():
             genes[gene]=dict(uid=uid,seq=m['seq'],points=m['points'],score=score,name=m['name'],
                              module=section,version=m['version'],pdb=structures,probes={})
     expression(genes)
+    import comparison
+    comparison.write(source,ROOT)
     sets=dict(ven=venlafaxine(source),dass=anxiety(source))
     for key,value in [('cohorts',sets),('data',genes)]:
         (ROOT/(key+'.json')).write_text(json.dumps(value,allow_nan=False,separators=(',',':')))

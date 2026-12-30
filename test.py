@@ -49,3 +49,34 @@ class Data(unittest.TestCase):
             self.assertIn('OPEN_ACCESS:Y',d['query'])
             self.assertTrue(d['papers'])
             self.assertTrue(all(p['id'].isdigit() for p in d['papers']))
+
+class Comparison(unittest.TestCase):
+    def test_exact_contrast(self):
+        from comparison import contrast
+        a=contrast([1,2,3],[4,5,6])
+        self.assertEqual((a['delta'],a['p']),(-1,0.1))
+        self.assertEqual(a['loo'],[-1,-1])
+        self.assertEqual(contrast([2,2],[2,2])['p'],1)
+        self.assertEqual(contrast([2,2],[2,1])['delta'],0.5)
+        with self.assertRaises(ValueError):
+            contrast([float('nan')],[1])
+
+    def test_bh(self):
+        from comparison import adjust
+        rows=[{'p':p} for p in (.5,.01,.02,.04)]
+        adjust(rows)
+        self.assertEqual([r['q'] for r in rows],[.5,.04,.04,.04*4/3])
+
+    def test_aggregate_consistency(self):
+        panel=json.loads((ROOT/'comparison.json').read_text())
+        ven=json.loads((ROOT/'cohorts.json').read_text())['ven']
+        self.assertEqual(panel.keys(),ven.keys())
+        for g,d in panel.items():
+            self.assertEqual(d['ven']['n'],[5,7 if g=='CCL7' else 9])
+            self.assertEqual(d['ser']['n'],[13,6])
+            self.assertEqual([round(x,7) for x in d['ven']['medians']],[ven[g][k][1] for k in ['yes','no']])
+            for r in d.values():
+                self.assertTrue(0<=r['p']<=r['q']<=1)
+                self.assertTrue(-1<=r['loo'][0]<=r['delta']<=r['loo'][1]<=1)
+        self.assertEqual(sum(d['ven']['delta']*d['ser']['delta']>0 for d in panel.values()),8)
+        self.assertTrue(all(r['q']>.05 for d in panel.values() for r in d.values()))

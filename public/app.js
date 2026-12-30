@@ -1,3 +1,4 @@
+import {compare} from './compare.mjs'
 import {hypothesis} from "./hypotheses.mjs"
 import {show} from './view.js'
 import {fit,parseAF} from './fit.mjs'
@@ -72,10 +73,10 @@ function structure(){
   const pair=codes[0]+' / '+(useAF?'AlphaFold':codes[1])
   const labels=tips(ids).map((t,i)=>t+' · Δ '+fmt(distances[i],2)+' Å')
   layers['Наложение']={ids:ids.concat(ids),points:[...a.map(v=>[...v,-1]),...b.map(v=>[...v,-2])],tips:labels.concat(labels)}
-  $('compare').innerHTML=`<div class="stats">${stat(pair,'Бирюзовый / оранжевый')}${stat(fmt(rmsd,3)+' Å','RMSD по Cα')}${stat(ids.length+' / '+g.seq.length,'Общие позиции')}${stat(fmt(Math.max(...distances),2)+' Å','Максимальное отклонение')}</div>
+  $('fitInfo').innerHTML=`<div class="stats">${stat(pair,'Бирюзовый / оранжевый')}${stat(fmt(rmsd,3)+' Å','RMSD по Cα')}${stat(ids.length+' / '+g.seq.length,'Общие позиции')}${stat(fmt(Math.max(...distances),2)+' Å','Максимальное отклонение')}</div>
   <p>${codes.map(pdb).join(' · ')}　Цепь A. ${gene==='SLC6A4'?'Комплексы с эсциталопрамом и пароксетином.':'Зрелый белок, смещение нумерации +24.'} ${useAF?'Первая структура сопоставлена с моделью.':'Сравниваются две экспериментальные структуры.'} Совмещены только одинаковые остатки. RMSD не измеряет эффективность лечения.</p><button id="swap">${useAF?'Сравнить две структуры PDB':'Сравнить с AlphaFold'}</button>`
   $('swap').onclick=()=>{experimental=!experimental;layer='Наложение';structure()}
- }else $('compare').innerHTML='<p>Для этого белка в сборке нет экспериментальной пары. Доступен просмотр полной модели AlphaFold.</p>'
+ }else $('fitInfo').innerHTML='<p>Для этого белка в сборке нет экспериментальной пары. Доступен просмотр полной модели AlphaFold.</p>'
  const keys=Object.keys(layers)
  $('hint').hidden=$('reset').hidden=document.querySelector('canvas').hidden=!keys.length
  $('legend').textContent=''
@@ -163,18 +164,20 @@ function filterGenes(mod){
 }
 $('geneSearch').onclick=()=>lookup(gene,'depression')
 $('hypothesis').onclick=()=>generate(gene,$('probe').value)
-const pages={atlas:'Атлас белков',therapy:'Антидепрессанты и лечение',sources:'Источники и методы',drugs:'Каталог антидепрессантов',papers:'Открытые публикации',memory:'Научная память',cohorts:'Тревога и депрессивные симптомы'}
-function page(id){
+const [panel,studies]=await Promise.all(['comparison','evidence'].map(async key=>(await fetch('./'+key+'.json')).json()))
+const pages={compare:'Воспаление, энергетика и ответ на лечение',atlas:'Атлас белков',therapy:'Антидепрессанты и лечение',sources:'Источники и методы',drugs:'Каталог антидепрессантов',papers:'Открытые публикации',memory:'Научная память',cohorts:'Тревога и депрессивные симптомы'}
+function page(id,focus='all'){
  section=id
  history.replaceState(null,"","#"+id)
  for(const k of Object.keys(pages))$(k).classList.toggle('active',id===k)
  $('workspace').hidden=id!=='atlas'
  $('other').hidden=id==='atlas'
  $('title').textContent=pages[id]
- $('kicker').textContent={atlas:'A2 + A8　/　100 белков человека',therapy:'A12　/　PharmaMind',sources:'NeuroEnergy　/　Методика',drugs:'A12　/　36 действующих веществ',cohorts:'PANDA　/　DASS-42',papers:'PubMed　/　Europe PMC',memory:'Локальный журнал'}[id]
+ $('kicker').textContent={compare:'A2 × A8 × A12　/　Сравнительный анализ',atlas:'A2 + A8　/　100 белков человека',therapy:'A12　/　PharmaMind',sources:'NeuroEnergy　/　Методика',drugs:'A12　/　36 действующих веществ',cohorts:'PANDA　/　DASS-42',papers:'PubMed　/　Europe PMC',memory:'Локальный журнал'}[id]
  if(id==='atlas')choose(gene)
  if(id==='drugs')catalog()
  if(id==='cohorts')anxiety()
+ if(id==='compare')compare($('other'),panel,studies,openGene,focus)
  if(id==='papers')research()
  if(id==='memory')journal()
  if(id==='therapy'){therapy();venPanel()}
@@ -231,6 +234,12 @@ function catalog(){
   <p>${k==='venlafaxine'?link(velURL,'Инструкция Велаксина')+' · ':''}${drugInfo[k]?link('https://www.nhs.uk/medicines/'+k+'/','NHS')+' · ':''}
   ${link('https://dailymed.nlm.nih.gov/dailymed/search.cfm?query='+k,'Поиск в DailyMed')} · ${link('https://clinicaltrials.gov/search?intr='+k,'Клинические испытания')}</p>
   <small>Состав каталога не отражает регистрацию в конкретной стране. Названия служат для поиска. Лекарственные формы и показания уточняйте по местной инструкции.</small>`
+  if(['venlafaxine','sertraline','escitalopram'].includes(k)){
+   const button=document.createElement('button')
+   button.textContent='Воспаление и энергетика →'
+   button.onclick=()=>{page('compare',k.slice(0,3));scrollTo(0,0)}
+   $('drugSearch').parentNode.append(button)
+  }
   $('drugSearch').onclick=()=>lookup(k,'anxiety')
   if($('venGo'))$('venGo').onclick=()=>{page('therapy');scrollTo(0,0)}
   if($('pandaGo'))$('pandaGo').onclick=()=>{page('cohorts');scrollTo(0,0)}
@@ -243,8 +252,8 @@ function venPanel(){
  const block=document.createElement('article')
  $('other').prepend(block)
  block.innerHTML=`<div class="flex"><b class="kicker">Венлафаксин · моноциты</b>${link(venURL,'GSE132312')}</div>
- <h2>До лечения и ответ через шесть недель</h2>
- <p>Измерение выполнено однократно до терапии. Группы пациентов разделены по последующему ответу. Здоровые участники служат контролем и не получали плацебо в рамках этого сравнения.</p>
+ <h2>Исходные измерения и последующий ответ</h2>
+ <p>Измерение выполнено однократно до терапии. GEO указывает 6 недель, ${pub(31354538,'публикация')} описывает курс в 7 недель. Группы пациентов разделены по последующему ответу. Здоровые участники служат контролем и не получали плацебо в рамках этого сравнения.</p>
  <div class="flex"><select aria-label="Маркер моноцитов" id="marker">${Object.keys(sets.ven).map(k=>'<option>'+k+'</option>').join('')}</select><div id="markerActions"></div></div>
  <div id="median"></div><small>Медиана нормализованного сигнала qPCR по таблице авторов (2⁻ΔCt, ABL1). Для каждого маркера указано число доступных измерений. Небольшие группы не позволяют судить об эффективности или предсказывать ответ.</small>`
  const select=$('marker')
