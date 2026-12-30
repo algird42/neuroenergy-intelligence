@@ -15,3 +15,14 @@ for(const [key,n,exp,pred] of [['SOD2',198,.69929545,.29962391],['SLC6A4',535,.4
  })
 }
 test('reject incompatible file',()=>assert.throws(()=>parseAF('','ABC')))
+import {hypothesis} from './public/hypotheses.mjs'
+test('hypothesis contrasts',()=>{
+ const sets=JSON.parse(readFileSync('public/cohorts.json'))
+ const h=hypothesis('IL6',null,sets.ven.IL6)
+ assert.match(h.body,/ниже/)
+ assert.equal(h.source,'GSE132312')
+ assert.throws(()=>hypothesis('x',null,{yes:[0,null],no:[2,1]}))
+ const probe=Object.keys(genes.SLC6A4.probes)[0]
+ const data=genes.SLC6A4.probes[probe]
+ assert.match(hypothesis('SLC6A4',probe,{yes:data.DLX1,no:data.DLX0}).body,/выше/)
+})

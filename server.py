@@ -1,4 +1,5 @@
-"""Local, read-only server. Only public accession IDs can reach upstream APIs."""
+"""Loopback server for the public NeuroEnergy atlas."""
+import research
 import json
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -29,7 +30,10 @@ class Handler(SimpleHTTPRequestHandler):
             return super().do_GET()
         uid=self.path.removeprefix('/api/model/')
         try:
-            if self.path=='/api/embarc':
+            if self.path.startswith('/api/papers/'):
+                _,_,_,term,topic=self.path.split('/')
+                data=research.search(term,topic)
+            elif self.path=='/api/embarc':
                 data=trial()
             elif self.path.startswith('/api/model/') and uid in ALLOWED:
                 data=models.fetch(uid)

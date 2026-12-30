@@ -44,9 +44,24 @@ th{font-weight:500;color:#5d717b;font-size:13px}
 .stats{display:flex;gap:30px;flex-wrap:wrap}
 .stats b{font-size:23px;display:block}
 .file{position:relative;overflow:hidden;vertical-align:middle}
-input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .file:focus-within{outline:2px solid teal}
 footer{padding:14px 0}
 #other button{margin:3px}
 @media(max-width:830px){.grid{grid-template-columns:1fr;gap:0}.top{padding:15px 0}.tag{display:none}article{padding:17px}nav,#modules,#genes{gap:4px}button,select,.file{font-size:13px;padding:9px}canvas{height:265px}.stats{gap:15px}.heading{margin:20px 0}#layers button{padding:7px}th,td{font-size:12px}.brand small{font-size:14px}}
 #legend{color:#ddf7f6;font-size:13px;text-align:center;margin-bottom:6px}
+.top{padding:10px 0}nav{gap:3px}nav button{padding:9px 11px}
+input[type=search],textarea{background:white;border:1px solid #c9d9d8;border-radius:9px;padding:10px 13px;font:inherit;color:inherit;max-width:100%}
+select{max-width:100%}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.catalog{display:grid;grid-template-columns:minmax(240px,30%) 1fr;gap:18px}
+.menu{max-height:460px;overflow:auto;margin-top:10px}
+.menu button{display:block;text-align:left;width:95%}
+.menu small{display:block;color:inherit}
+textarea{width:100%;min-height:84px}
+.record{border-top:1px solid var(--line);padding:13px 0;overflow-wrap:anywhere}
+.record p{margin:5px 0}
+#other article{overflow-wrap:anywhere}
+#other .note{padding:14px 18px;background:#eff8f6;border-radius:12px;margin-top:15px}
+#other .note p{margin-bottom:2px}
+td.heat{text-align:center;border:2px solid white;font-weight:600}
+@media(max-width:760px){.catalog{display:block}.menu{max-height:155px}.top nav button{padding:7px}#genes{width:100%}#findGene{flex:1;min-width:125px}#pickGene{max-width:53%}}

@@ -5,7 +5,7 @@ from build import cohorts,ROOT
 class Data(unittest.TestCase):
     def test_snapshot(self):
         data=json.loads((ROOT/'data.json').read_text())
-        self.assertEqual(len(data),6)
+        self.assertEqual(len(data),100)
         for g in data.values():
             self.assertEqual(len(g['seq']),len(g['points']))
             self.assertAlmostEqual(sum(p[3] for p in g['points'])/len(g['seq']),g['score'],delta=.1)
@@ -19,3 +19,33 @@ class Data(unittest.TestCase):
         rows['response'][0]='0'
         with self.assertRaises(ValueError):
             cohorts(rows)
+
+    def test_open_aggregates(self):
+        sets=json.loads((ROOT/'cohorts.json').read_text())
+        self.assertEqual(sum(map(sum,sets['dass']['bins'])),39775)
+        self.assertEqual(len(sets['ven']),20)
+        for row in sets['ven'].values():
+            for name,limit in [('yes',5),('no',9),('control',22)]:
+                n,value=row[name]
+                self.assertTrue(0<n<=limit)
+                self.assertGreaterEqual(value,0)
+
+    def test_catalog(self):
+        import research
+        self.assertEqual(len(research.DRUGS),36)
+        self.assertEqual(len({d['atc'] for d in research.DRUGS.values()}),36)
+        self.assertIn('Велаксин',research.DRUGS['venlafaxine']['brands'])
+        self.assertEqual(research.DRUGS['venlafaxine']['atc'],'N06AX16')
+        self.assertEqual(len({g['uid'] for g in research.GENES.values()}),100)
+        self.assertEqual(sum(g['module']=='A8' for g in research.GENES.values()),40)
+
+    def test_query_scope(self):
+        from research import search
+        with self.assertRaises(ValueError):
+            search('user-supplied','anxiety')
+        data=json.loads((ROOT/'papers.json').read_text())
+        self.assertEqual({d['term'] for d in data},{'all','venlafaxine','sertraline','escitalopram'})
+        for d in data:
+            self.assertIn('OPEN_ACCESS:Y',d['query'])
+            self.assertTrue(d['papers'])
+            self.assertTrue(all(p['id'].isdigit() for p in d['papers']))

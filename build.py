@@ -11,7 +11,7 @@ from urllib.request import urlretrieve
 CACHE = Path(sys.argv[1] if __name__ == '__main__' and len(sys.argv)>1 else '.cache')
 ROOT = Path(__file__).parent / 'public'
 PAIRS = {'P31645': (0, '5I71', '5I6X'), 'P04179': (24, '1N0J', '1MSD')}
-IDS = [*PAIRS, 'P23560', 'P23975', 'P25705', 'P00441']
+CATALOG=json.loads(ROOT.with_name("proteins.json").read_text())
 AA = dict(zip('ALA ARG ASN ASP CYS GLN GLU GLY HIS ILE LEU LYS MET PHE PRO SER THR TRP TYR VAL'.split(),
               'ARNDCQEGHILKMFPSTWYV'))
 
@@ -89,24 +89,28 @@ def expression(genes):
         raise ValueError('Missing probe')
 
 def build():
+    from cohorts import anxiety,venlafaxine
     genes={}
-    for uid in IDS:
-        path=source(uid+'.json','https://alphafold.ebi.ac.uk/api/prediction/'+uid)
-        rec=next(r for r in json.loads(path.read_text()) if r['modelEntityId']==f'AF-{uid}-F1')
-        model_path=CACHE/(uid+'.model')
-        if not model_path.exists():
-            model_path.write_text(json.dumps(models.fetch(uid)))
-        model=json.loads(model_path.read_text())
-        if model['seq']!=rec['sequence'] or model['version']!=rec['latestVersion'] or model['id']!=uid:
-            raise ValueError('Model and metadata do not match')
-        structures={}
-        if uid in PAIRS:
-            offset,*codes=PAIRS[uid]
-            structures={code:structure(code,offset,uid) for code in codes}
-        genes[rec['gene']]=dict(uid=uid,seq=rec['sequence'],points=model['points'],score=rec['globalMetricValue'],
-                                version=rec['latestVersion'],pdb=structures,probes={})
+    CACHE.mkdir(exist_ok=True)
+    for section,entries in CATALOG.items():
+        for gene,uid in entries.items():
+            path=CACHE/(uid+'.model')
+            if not path.exists():
+                path.write_text(json.dumps(models.fetch(uid)))
+            m=json.loads(path.read_text())
+            if m['gene']!=gene or m['species']!='Homo sapiens' or m['id']!=uid or len(m['seq'])!=len(m['points']):
+                raise ValueError(gene)
+            structures={}
+            if uid in PAIRS:
+                offset,*codes=PAIRS[uid]
+                structures={code:structure(code,offset,uid) for code in codes}
+            score=round(statistics.mean(r[3] for r in m['points']),2)
+            genes[gene]=dict(uid=uid,seq=m['seq'],points=m['points'],score=score,name=m['name'],
+                             module=section,version=m['version'],pdb=structures,probes={})
     expression(genes)
-    (ROOT/'data.json').write_text(json.dumps(genes,allow_nan=False,separators=(',',':')))
+    sets=dict(ven=venlafaxine(source),dass=anxiety(source))
+    for key,value in [('cohorts',sets),('data',genes)]:
+        (ROOT/(key+'.json')).write_text(json.dumps(value,allow_nan=False,separators=(',',':')))
 
 if __name__=='__main__':
     build()

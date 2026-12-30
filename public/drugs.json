@@ -1,0 +1,225 @@
+{
+  "venlafaxine": {
+    "ru": "Венлафаксин",
+    "brands": [
+      "Велаксин",
+      "Velaxin",
+      "Effexor"
+    ],
+    "atc": "N06AX16"
+  },
+  "sertraline": {
+    "ru": "Сертралин",
+    "brands": [
+      "Золофт",
+      "Zoloft"
+    ],
+    "atc": "N06AB06"
+  },
+  "escitalopram": {
+    "ru": "Эсциталопрам",
+    "brands": [
+      "Ципралекс",
+      "Cipralex",
+      "Lexapro"
+    ],
+    "atc": "N06AB10"
+  },
+  "duloxetine": {
+    "ru": "Дулоксетин",
+    "brands": [
+      "Симбалта",
+      "Cymbalta"
+    ],
+    "atc": "N06AX21"
+  },
+  "fluoxetine": {
+    "ru": "Флуоксетин",
+    "brands": [
+      "Прозак",
+      "Prozac"
+    ],
+    "atc": "N06AB03"
+  },
+  "paroxetine": {
+    "ru": "Пароксетин",
+    "brands": [
+      "Паксил",
+      "Paxil"
+    ],
+    "atc": "N06AB05"
+  },
+  "citalopram": {
+    "ru": "Циталопрам",
+    "brands": [
+      "Ципрамил",
+      "Celexa"
+    ],
+    "atc": "N06AB04"
+  },
+  "fluvoxamine": {
+    "ru": "Флувоксамин",
+    "brands": [
+      "Феварин",
+      "Luvox"
+    ],
+    "atc": "N06AB08"
+  },
+  "mirtazapine": {
+    "ru": "Миртазапин",
+    "brands": [
+      "Ремерон",
+      "Remeron"
+    ],
+    "atc": "N06AX11"
+  },
+  "vortioxetine": {
+    "ru": "Вортиоксетин",
+    "brands": [
+      "Бринтелликс",
+      "Trintellix"
+    ],
+    "atc": "N06AX26"
+  },
+  "agomelatine": {
+    "ru": "Агомелатин",
+    "brands": [
+      "Вальдоксан",
+      "Valdoxan"
+    ],
+    "atc": "N06AX22"
+  },
+  "trazodone": {
+    "ru": "Тразодон",
+    "brands": [
+      "Триттико"
+    ],
+    "atc": "N06AX05"
+  },
+  "bupropion": {
+    "ru": "Бупропион",
+    "brands": [
+      "Wellbutrin"
+    ],
+    "atc": "N06AX12"
+  },
+  "desvenlafaxine": {
+    "ru": "Десвенлафаксин",
+    "brands": [
+      "Pristiq"
+    ],
+    "atc": "N06AX23"
+  },
+  "milnacipran": {
+    "ru": "Милнаципран",
+    "brands": [],
+    "atc": "N06AX17"
+  },
+  "levomilnacipran": {
+    "ru": "Левомилнаципран",
+    "brands": [],
+    "atc": "N06AX28"
+  },
+  "reboxetine": {
+    "ru": "Ребоксетин",
+    "brands": [],
+    "atc": "N06AX18"
+  },
+  "amitriptyline": {
+    "ru": "Амитриптилин",
+    "brands": [],
+    "atc": "N06AA09"
+  },
+  "clomipramine": {
+    "ru": "Кломипрамин",
+    "brands": [
+      "Анафранил"
+    ],
+    "atc": "N06AA04"
+  },
+  "imipramine": {
+    "ru": "Имипрамин",
+    "brands": [],
+    "atc": "N06AA02"
+  },
+  "nortriptyline": {
+    "ru": "Нортриптилин",
+    "brands": [],
+    "atc": "N06AA10"
+  },
+  "doxepin": {
+    "ru": "Доксепин",
+    "brands": [],
+    "atc": "N06AA12"
+  },
+  "desipramine": {
+    "ru": "Дезипрамин",
+    "brands": [],
+    "atc": "N06AA01"
+  },
+  "trimipramine": {
+    "ru": "Тримипрамин",
+    "brands": [],
+    "atc": "N06AA06"
+  },
+  "maprotiline": {
+    "ru": "Мапротилин",
+    "brands": [],
+    "atc": "N06AA21"
+  },
+  "mianserin": {
+    "ru": "Миансерин",
+    "brands": [],
+    "atc": "N06AX03"
+  },
+  "moclobemide": {
+    "ru": "Моклобемид",
+    "brands": [],
+    "atc": "N06AG02"
+  },
+  "isocarboxazid": {
+    "ru": "Изокарбоксазид",
+    "brands": [],
+    "atc": "N06AF01"
+  },
+  "phenelzine": {
+    "ru": "Фенелзин",
+    "brands": [],
+    "atc": "N06AF03"
+  },
+  "tranylcypromine": {
+    "ru": "Транилципромин",
+    "brands": [],
+    "atc": "N06AF04"
+  },
+  "tianeptine": {
+    "ru": "Тианептин",
+    "brands": [],
+    "atc": "N06AX14"
+  },
+  "vilazodone": {
+    "ru": "Вилазодон",
+    "brands": [],
+    "atc": "N06AX24"
+  },
+  "nefazodone": {
+    "ru": "Нефазодон",
+    "brands": [],
+    "atc": "N06AX06"
+  },
+  "esketamine": {
+    "ru": "Эскетамин",
+    "brands": [],
+    "atc": "N06AX27"
+  },
+  "brexanolone": {
+    "ru": "Брексанолон",
+    "brands": [],
+    "atc": "N06AX29"
+  },
+  "zuranolone": {
+    "ru": "Зуранолон",
+    "brands": [],
+    "atc": "N06AX31"
+  }
+}
